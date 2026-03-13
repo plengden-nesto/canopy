@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Canopy — Team Retrospective Platform (Functional Mockup)</title>
+<style>
+  :root {
+    --green-900: #1a2e1a;
+    --green-800: #2d4a2d;
+    --green-700: #3d6b3d;
+    --green-600: #4e8c4e;
+    --green-500: #5fa85f;
+    --green-200: #c8e6c8;
+    --green-100: #e8f5e8;
+    --green-50:  #f4faf4;
+    --amber-500: #f59e0b;
+    --amber-100: #fef3c7;
+    --red-500:   #ef4444;
+    --red-100:   #fee2e2;
+    --blue-500:  #3b82f6;
+    --blue-100:  #dbeafe;
+    --gray-900:  #111827;
+    --gray-700:  #374151;
+    --gray-500:  #6b7280;
+    --gray-300:  #d1d5db;
+    --gray-100:  #f3f4f6;
+    --gray-50:   #f9fafb;
+    --white:     #ffffff;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.06);
+    --shadow:    0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+    --shadow-md: 0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.06);
+    --shadow-lg: 0 10px 15px rgba(0,0,0,.1), 0 4px 6px rgba(0,0,0,.05);
+    --radius:    8px;
+    --radius-lg: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; background: var(--gray-50); color: var(--gray-900); }
+
+  /* ── LAYOUT ────────────────────────────────────────────────── */
+  .app { display: grid; grid-template-columns: 240px 1fr; grid-template-rows: 56px 1fr; min-height: 100vh; }
+
+  /* ── TOP BAR ────────────────────────────────────────────────── */
+  .topbar {
+    grid-column: 1 / -1;
+    display: flex; align-items: center; gap: 12px;
+    padding: 0 20px;
+    background: var(--green-900);
+    color: var(--white);
+    box-shadow: var(--shadow-md);
+    z-index: 100;
+  }
+  .topbar-logo { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; letter-spacing: -.3px; }
+  .topbar-logo svg { width: 28px; height: 28px; }
+  .topbar-team {
+    margin-left: 32px;
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; color: var(--green-200); cursor: pointer;
+  }
+  .topbar-team select {
+    background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2);
+    color: var(--white); padding: 4px 8px; border-radius: 6px; font-size: 13px; cursor: pointer;
+  }
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .btn-new-retro {
+    background: var(--green-600); color: var(--white);
+    border: none; padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+    transition: background .15s;
+  }
+  .btn-new-retro:hover { background: var(--green-500); }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--green-700); display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: var(--white); cursor: pointer;
+  }
+
+  /* ── SIDEBAR ────────────────────────────────────────────────── */
+  .sidebar {
+    background: var(--white);
+    border-right: 1px solid var(--gray-300);
+    padding: 16px 12px;
+    display: flex; flex-direction: column; gap: 2px;
+    overflow-y: auto;
+  }
+  .nav-section-label {
+    font-size: 10px; font-weight: 700; letter-spacing: .08em;
+    color: var(--gray-500); text-transform: uppercase;
+    padding: 8px 8px 4px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; border-radius: 6px;
+    font-size: 13px; font-weight: 500; color: var(--gray-700);
+    cursor: pointer; transition: all .12s;
+    position: relative;
+  }
+  .nav-item:hover { background: var(--gray-100); }
+  .nav-item.active { background: var(--green-100); color: var(--green-800); font-weight: 600; }
+  .nav-item .badge {
+    margin-left: auto; background: var(--amber-100); color: var(--amber-500);
+    font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 10px;
+  }
+  .nav-item .badge.red { background: var(--red-100); color: var(--red-500); }
+  .nav-divider { height: 1px; background: var(--gray-100); margin: 8px 4px; }
+
+  /* ── MAIN CONTENT ───────────────────────────────────────────── */
+  .main { overflow-y: auto; display: flex; flex-direction: column; }
+
+  /* ── PAGE HEADER ────────────────────────────────────────────── */
+  .page-header {
+    padding: 24px 32px 0;
+    display: flex; align-items: flex-start; justify-content: space-between;
+  }
+  .page-title { font-size: 22px; font-weight: 700; color: var(--gray-900); }
+  .page-subtitle { font-size: 13px; color: var(--gray-500); margin-top: 3px; }
+  .header-actions { display: flex; gap: 8px; }
+  .btn {
+    padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: 1px solid var(--gray-300); background: var(--white);
+    color: var(--gray-700); transition: all .12s; display: flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { background: var(--gray-50); border-color: var(--gray-400); }
+  .btn.primary { background: var(--green-700); color: var(--white); border-color: var(--green-700); }
+  .btn.primary:hover { background: var(--green-600); }
+
+  /* ── STATS ROW ──────────────────────────────────────────────── */
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 20px 32px; }
+  .stat-card {
+    background: var(--white); border: 1px solid var(--gray-300); border-radius: var(--radius-lg);
+    padding: 16px 20px; box-shadow: var(--shadow-sm);
+  }
+  .stat-label { font-size: 12px; color: var(--gray-500); font-weight: 500; }
+  .stat-value { font-size: 28px; font-weight: 800; color: var(--gray-900); line-height: 1.1; margin-top: 4px; }
+  .stat-delta { font-size: 12px; margin-top: 4px; }
+  .stat-delta.up { color: var(--green-600); }
+  .stat-delta.down { color: var(--red-500); }
+
+  /* ── RETROSPECTIVE BOARD ────────────────────────────────────── */
+  .retro-board { padding: 0 32px 32px; display: flex; gap: 16px; flex: 1; }
+  .retro-column {
+    flex: 1; background: var(--gray-100); border-radius: var(--radius-lg); padding: 16px;
+    display: flex; flex-direction: column; gap: 10px; min-height: 500px;
+  }
+  .col-header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .col-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .col-title { font-size: 13px; font-weight: 700; color: var(--gray-700); }
+  .col-count {
+    margin-left: auto; background: var(--white); border: 1px solid var(--gray-300);
+    font-size: 11px; font-weight: 600; color: var(--gray-500);
+    padding: 2px 8px; border-radius: 10px;
+  }
+  .retro-card {
+    background: var(--white); border: 1px solid var(--gray-300); border-radius: var(--radius);
+    padding: 12px 14px; box-shadow: var(--shadow-sm); cursor: pointer;
+    transition: box-shadow .12s, border-color .12s;
+  }
+  .retro-card:hover { box-shadow: var(--shadow-md); border-color: var(--gray-400); }
+  .retro-card.selected { border-color: var(--green-600); box-shadow: 0 0 0 2px var(--green-200); }
+  .card-text { font-size: 13px; color: var(--gray-900); line-height: 1.5; }
+  .card-footer { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+  .card-author-avatar {
+    width: 20px; height: 20px; border-radius: 50%;
+    font-size: 9px; font-weight: 700; color: var(--white);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .card-author-name { font-size: 11px; color: var(--gray-500); }
+  .card-votes { margin-left: auto; display: flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; color: var(--gray-500); }
+  .card-votes.voted { color: var(--green-700); }
+  .vote-btn { background: none; border: none; cursor: pointer; font-size: 14px; }
+
+  /* Add card input */
+  .add-card-input {
+    width: 100%; border: 1px dashed var(--gray-300); border-radius: var(--radius);
+    padding: 10px 12px; font-size: 13px; color: var(--gray-700);
+    background: var(--white); cursor: text; resize: none;
+    transition: border-color .12s;
+  }
+  .add-card-input:focus { outline: none; border-color: var(--green-600); border-style: solid; }
+
+  /* ── RETRO HEADER BAR ───────────────────────────────────────── */
+  .retro-header-bar {
+    display: flex; align-items: center; gap: 12px;
+    padding: 0 32px 20px;
+  }
+  .retro-name { font-size: 16px; font-weight: 700; color: var(--gray-900); }
+  .retro-sprint { font-size: 12px; color: var(--gray-500); }
+  .phase-badge {
+    padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700;
+    letter-spacing: .04em;
+  }
+  .phase-badge.collecting { background: var(--blue-100); color: var(--blue-500); }
+  .phase-badge.voting { background: var(--amber-100); color: var(--amber-500); }
+  .phase-badge.discussing { background: var(--green-100); color: var(--green-700); }
+  .participants { display: flex; margin-left: auto; }
+  .participants .avatar { width: 28px; height: 28px; font-size: 10px; margin-left: -6px; border: 2px solid var(--white); }
+  .participants-count { font-size: 12px; color: var(--gray-500); margin-left: 8px; align-self: center; }
+  .phase-controls { display: flex; gap: 6px; }
+
+  /* ── ACTION ITEMS PANEL ─────────────────────────────────────── */
+  .action-items-panel {
+    padding: 0 32px 32px;
+    display: none;
+  }
+  .action-items-panel.visible { display: block; }
+  .panel-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+  .action-item {
+    background: var(--white); border: 1px solid var(--gray-300); border-radius: var(--radius);
+    padding: 14px 16px; margin-bottom: 10px; display: flex; align-items: flex-start; gap: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+  .action-checkbox {
+    width: 18px; height: 18px; border: 2px solid var(--gray-300);
+    border-radius: 4px; cursor: pointer; flex-shrink: 0; margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .12s;
+  }
+  .action-checkbox.checked { background: var(--green-600); border-color: var(--green-600); color: var(--white); font-size: 11px; }
+  .action-content { flex: 1; }
+  .action-title { font-size: 13px; font-weight: 600; color: var(--gray-900); }
+  .action-meta { font-size: 11px; color: var(--gray-500); margin-top: 3px; }
+  .action-due { font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 4px; }
+  .action-due.overdue { background: var(--red-100); color: var(--red-500); }
+  .action-due.upcoming { background: var(--amber-100); color: var(--amber-500); }
+  .action-due.done { background: var(--green-100); color: var(--green-700); }
+
+  /* ── TABS ───────────────────────────────────────────────────── */
+  .tabs { display: flex; gap: 0; border-bottom: 2px solid var(--gray-200); padding: 0 32px; margin-bottom: 0; }
+  .tab {
+    padding: 10px 16px; font-size: 13px; font-weight: 600; color: var(--gray-500);
+    cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px;
+    transition: all .12s;
+  }
+  .tab:hover { color: var(--gray-700); }
+  .tab.active { color: var(--green-700); border-bottom-color: var(--green-700); }
+
+  /* ── MODAL OVERLAY ──────────────────────────────────────────── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.4);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1000; opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--white); border-radius: var(--radius-lg);
+    padding: 28px 32px; width: 500px; max-width: 95vw; box-shadow: var(--shadow-lg);
+    transform: translateY(12px); transition: transform .2s;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-title { font-size: 17px; font-weight: 700; margin-bottom: 20px; }
+  .form-group { margin-bottom: 16px; }
+  .form-label { font-size: 12px; font-weight: 600; color: var(--gray-700); margin-bottom: 5px; display: block; }
+  .form-input, .form-select {
+    width: 100%; padding: 9px 12px; border: 1px solid var(--gray-300);
+    border-radius: 6px; font-size: 13px; color: var(--gray-900);
+    transition: border-color .12s;
+  }
+  .form-input:focus, .form-select:focus { outline: none; border-color: var(--green-600); }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 24px; }
+
+  /* ── NOTIFICATION TOAST ─────────────────────────────────────── */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; background: var(--gray-900); color: var(--white);
+    padding: 12px 18px; border-radius: 8px; font-size: 13px; font-weight: 500;
+    box-shadow: var(--shadow-lg); z-index: 2000;
+    transform: translateY(12px); opacity: 0; transition: all .2s;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ── HISTORY TAB ────────────────────────────────────────────── */
+  .history-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 24px 32px; }
+  .history-card {
+    background: var(--white); border: 1px solid var(--gray-300); border-radius: var(--radius-lg);
+    padding: 18px 20px; box-shadow: var(--shadow-sm); cursor: pointer;
+    transition: box-shadow .12s;
+  }
+  .history-card:hover { box-shadow: var(--shadow-md); }
+  .history-card-sprint { font-size: 11px; font-weight: 700; color: var(--gray-500); letter-spacing: .05em; text-transform: uppercase; }
+  .history-card-name { font-size: 15px; font-weight: 700; margin-top: 4px; }
+  .history-card-date { font-size: 12px; color: var(--gray-500); margin-top: 2px; }
+  .history-card-stats { display: flex; gap: 16px; margin-top: 14px; }
+  .history-stat { text-align: center; }
+  .history-stat-val { font-size: 20px; font-weight: 800; color: var(--gray-900); }
+  .history-stat-label { font-size: 10px; color: var(--gray-500); font-weight: 500; }
+  .sentiment-bar { height: 6px; border-radius: 3px; background: var(--gray-200); margin-top: 12px; overflow: hidden; }
+  .sentiment-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--red-500) 0%, var(--amber-500) 50%, var(--green-500) 100%); }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-logo">
+      <svg viewBox="0 0 28 28" fill="none">
+        <circle cx="14" cy="14" r="13" fill="#3d6b3d"/>
+        <path d="M14 6c0 0-6 4-6 10 0 3.3 2.7 6 6 6s6-2.7 6-6c0-6-6-10-6-10z" fill="#c8e6c8"/>
+        <path d="M14 8c0 0 4 3 4 8 0 2.2-1.8 4-4 4s-4-1.8-4-4c0-5 4-8 4-8z" fill="#5fa85f"/>
+        <line x1="14" y1="16" x2="14" y2="22" stroke="#1a2e1a" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      Canopy
+    </div>
+    <div class="topbar-team">
+      <span>Team:</span>
+      <select>
+        <option>Horizon Engineering</option>
+        <option>Platform Core</option>
+        <option>Growth Squad</option>
+      </select>
+    </div>
+    <div class="topbar-right">
+      <button class="btn-new-retro" onclick="openModal()">
+        <span>+</span> New Retrospective
+      </button>
+      <div class="avatar" title="Jamie Chen">JC</div>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="nav-section-label">Workspace</div>
+    <div class="nav-item active" onclick="showTab('retro')">
+      <span>🔄</span> Current Retro
+    </div>
+    <div class="nav-item" onclick="showTab('actions')">
+      <span>✅</span> Action Items
+      <span class="badge red">3</span>
+    </div>
+    <div class="nav-item" onclick="showTab('history')">
+      <span>📅</span> History
+    </div>
+    <div class="nav-divider"></div>
+    <div class="nav-section-label">Insights</div>
+    <div class="nav-item" onclick="showTab('trends')">
+      <span>📈</span> Trends
+    </div>
+    <div class="nav-item">
+      <span>😊</span> Sentiment
+    </div>
+    <div class="nav-item">
+      <span>🏆</span> Improvement Rate
+    </div>
+    <div class="nav-divider"></div>
+    <div class="nav-section-label">Settings</div>
+    <div class="nav-item">
+      <span>👥</span> Team Members
+    </div>
+    <div class="nav-item">
+      <span>🎨</span> Templates
+      <span class="badge">New</span>
+    </div>
+    <div class="nav-item">
+      <span>⚙️</span> Preferences
+    </div>
+  </nav>
+
+  <!-- MAIN AREA -->
+  <main class="main" id="main-content">
+
+    <!-- ═══════════ RETRO BOARD VIEW ═══════════ -->
+    <div id="view-retro">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Sprint 42 Retrospective</div>
+          <div class="page-subtitle">Horizon Engineering · March 12, 2026</div>
+        </div>
+        <div class="header-actions">
+          <button class="btn" onclick="nextPhase()">⟶ Next Phase</button>
+          <button class="btn primary">Share Results</button>
+        </div>
+      </div>
+
+      <div style="padding: 16px 32px 0;">
+        <div class="stats-row" style="padding: 0; margin-bottom: 0;">
+          <div class="stat-card">
+            <div class="stat-label">Participants</div>
+            <div class="stat-value" id="stat-participants">6</div>
+            <div class="stat-delta up">↑ 2 from last sprint</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Cards Written</div>
+            <div class="stat-value" id="stat-cards">12</div>
+            <div class="stat-delta up">Active discussion</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Votes Cast</div>
+            <div class="stat-value" id="stat-votes">24</div>
+            <div class="stat-delta">3 votes each</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Action Items</div>
+            <div class="stat-value" id="stat-actions">3</div>
+            <div class="stat-delta down">↑ 1 overdue</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="retro-header-bar" style="margin-top: 20px;">
+        <div>
+          <div class="retro-name">Sprint 42</div>
+          <div class="retro-sprint">Feb 24 – Mar 8, 2026</div>
+        </div>
+        <span class="phase-badge collecting" id="phase-badge">Collecting</span>
+        <div class="participants">
+          <div class="avatar" style="background: #4e8c4e;" title="Jamie">JC</div>
+          <div class="avatar" style="background: #3b82f6;" title="Alex">AK</div>
+          <div class="avatar" style="background: #8b5cf6;" title="Sam">SL</div>
+          <div class="avatar" style="background: #f59e0b;" title="Priya">PR</div>
+          <div class="avatar" style="background: #ef4444;" title="Morgan">MW</div>
+          <div class="avatar" style="background: #06b6d4;" title="Drew">DR</div>
+        </div>
+        <span class="participants-count">6 / 8 joined</span>
+      </div>
+
+      <div class="tabs">
+        <div class="tab active">📋 Board</div>
+        <div class="tab">💬 Discuss</div>
+        <div class="tab">✅ Actions</div>
+      </div>
+
+      <div class="retro-board" style="margin-top: 16px;">
+
+        <!-- WENT WELL -->
+        <div class="retro-column">
+          <div class="col-header">
+            <div class="col-dot" style="background: var(--green-500);"></div>
+            <div class="col-title">🟢 Went Well</div>
+            <div class="col-count" id="count-well">4</div>
+          </div>
+          <div class="retro-card" onclick="selectCard(this)">
+            <div class="card-text">Deployment pipeline is finally stable. Zero failed deploys this sprint! 🎉</div>
+            <div class="card-footer">
+              <div class="card-author-avatar" style="background: #4e8c4e;">JC</div>
+              <div class="card-author-name">Jamie</div>
+              <div class="card-votes voted">▲ 5</div>
+            </div>
+          </div>
+          <div class="retro-card" onclick="selectCard(this)">
+            <div class="card-text">The new PR review process is keeping quality high without slowing us down.</div>
+            <div class="card-footer">
+              <div class="card-author-avatar" style="background: #8b5cf6;">SL</div>
+              <div class="card-author-name">Sam</div>
+              <div class="card-votes">▲ 3</div>
+            </div>
+          </div>
+          <div class="retro-card" onclick="selectCard(this)">
+            <div class="card-text">Great collaboration between front-end and design on the new dashboard components.</div>
+            <div class="card-footer">
+              <div class="card-author-avatar" style="background: #f59e0b;">PR</div>
+              <div class="card-author-name">Priya</div>
+              <div class="card-votes">▲ 2</div>
+            </div>
+          </div>
+          <div class="retro-card" onclick="selectCard(this)">
+            <div class="card-text">Async standup format saved everyone time this sprint. Let's keep it.</div>
+            <div class="card-footer">
+              <div class="card-author-avatar" style="background: #3b82f6;">AK</div>
+              <div class="card-author-name">Alex</div>
+              <div class="card-votes">▲ 4</div>
+            </div>
+          </div>
+          <textarea class="add-card-input" placeholder="+ Add what went well…" rows="2" onfocus="this.rows=3" onblur="this.rows=2"></textarea>
+        </div>
+
+        <!-- TO IMPROVE -->
+        <div class="retro-column">
+          <div class="col-header">
+            <div class="col-dot" style="background: var(--amber-500);"></div>
+            <div class="col-title">🟡 To Improve</div>
+            <div class="col-count" id="count-improve">5</div>
+          </div>
+          <div class="retro-card" onclick="selectCard(this)">
+            <div class="card-text">We keep carrying over stories to the next sprint. Our estimates are off somewhere.</div>
+            <div class="card-footer">
+              <div class="card-author-avatar" style="background: #ef4444;">MW</div>
+              <div class="card-author-name">Morgan</div>
+              <div class="card-votes voted">▲ 6</div>
+            </div>
+          </div>
+          <div class="retro-card" onclick="selectCard(this)">
+            <div class="card-text">Too many interruptions mid-sprint. Need a better way to handle urgent requests.</div>
+            <div class="card-footer">
+              <div class="card-author-avatar" style="background: #4e8c4e;">JC</div>
+              <div class="card-author-name">Jamie</div>
+              <div class="card-votes">▲ 4</div>
+            </div>
+          </div>
+          <div class="retro-card" onclick="selectCard(this)">
+            <div class="card-text">Test coverage dropped to 74% this sprint. Not proud of this. Need a gate.</div>
+            <div class="card-footer">
+              <div class="card-author-avatar" style="background: #06b6d4;">DR</div>
+              <div class="card-author-name">Drew</div>
+              <div class="card-votes">▲ 5</div>
+            </div>
+          </div>
+          <div class="retro-card" onclick="selectCard(this)">
+            <div class="card-text">Onboarding new team member took longer than expected — docs are outdated.</div>
+            <div class="card-footer">
+              <div class="card-author-avatar" style="background: #8b5cf6;">SL</div>
+              <div class="card-author-name">Sam</div>
+              <div class="card-votes">▲ 3</div>
+            </div>
+          </div>
+          <div class="retro-card" onclick="selectCard(this)">
+            <div class="card-text">Design handoff still happening too late. By the time we see it, it's hard to change.</div>
+            <div class="card-footer">
+              <div class="card-author-avatar" style="background: #3b82f6;">AK</div>
+              <div class="card-author-name">Alex</div>
+              <div class="card-votes">▲ 2</div>
+            </div>
+          </div>
+          <textarea class="add-card-input" placeholder="+ Add what to improve…" rows="2" onfocus="this.rows=3" onblur="this.rows=2"></textarea>
+        </div>
+
+        <!-- ACTION ITEMS -->
+        <div class="retro-column">
+          <div class="col-header">
+            <div class="col-dot" style="background: var(--blue-500);"></div>
+            <div class="col-title">🔵 Action Items</div>
+            <div class="col-count" id="count-actions">3</div>
+          </div>
+          <div class="retro-card selected" onclick="selectCard(this)">
+            <div class="card-text"><strong>Set up CI coverage gate at 80%</strong><br><span style="color:var(--gray-500);font-size:12px;">Owner: Drew · Due: Mar 20</span></div>
+            <div class="card-footer">
+              <span style="font-size:11px;background:var(--blue-100);color:var(--blue-500);padding:2px 7px;border-radius:10px;font-weight:600;">In Progress</span>
+            </div>
+          </div>
+          <div class="retro-card" onclick="selectCard(this)">
+            <div class="card-text"><strong>Create "interrupt shield" Slack protocol</strong><br><span style="color:var(--gray-500);font-size:12px;">Owner: Jamie · Due: Mar 15</span></div>
+            <div class="card-footer">
+              <span style="font-size:11px;background:var(--amber-100);color:var(--amber-500);padding:2px 7px;border-radius:10px;font-weight:600;">Not Started</span>
+            </div>
+          </div>
+          <div class="retro-card" onclick="selectCard(this)">
+            <div class="card-text"><strong>Audit and update onboarding docs</strong><br><span style="color:var(--gray-500);font-size:12px;">Owner: Sam · Due: Mar 8 ⚠️</span></div>
+            <div class="card-footer">
+              <span style="font-size:11px;background:var(--red-100);color:var(--red-500);padding:2px 7px;border-radius:10px;font-weight:600;">Overdue</span>
+            </div>
+          </div>
+          <button class="btn" style="width:100%;justify-content:center;" onclick="showToast('Action item added!')">+ Add Action Item</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ═══════════ ACTION ITEMS VIEW ═══════════ -->
+    <div id="view-actions" style="display:none; padding: 24px 32px;">
+      <div class="page-header" style="padding: 0 0 20px;">
+        <div>
+          <div class="page-title">Action Items</div>
+          <div class="page-subtitle">Tracking follow-through across all retrospectives</div>
+        </div>
+        <button class="btn primary" onclick="showToast('New action item created!')">+ New Action</button>
+      </div>
+      <div style="display:flex;gap:12px;margin-bottom:20px;">
+        <button class="btn" style="background:var(--red-100);border-color:var(--red-500);color:var(--red-500);">Overdue (1)</button>
+        <button class="btn">In Progress (1)</button>
+        <button class="btn">Not Started (1)</button>
+        <button class="btn">Done (4)</button>
+      </div>
+      <div class="action-item">
+        <div class="action-checkbox checked" onclick="toggleCheck(this)">✓</div>
+        <div class="action-content">
+          <div class="action-title">Set up CI coverage gate at 80%</div>
+          <div class="action-meta">From Sprint 42 · Assigned to Drew Richardson</div>
+        </div>
+        <span class="action-due upcoming">Due Mar 20</span>
+      </div>
+      <div class="action-item">
+        <div class="action-checkbox" onclick="toggleCheck(this)"></div>
+        <div class="action-content">
+          <div class="action-title">Create "interrupt shield" Slack protocol</div>
+          <div class="action-meta">From Sprint 42 · Assigned to Jamie Chen</div>
+        </div>
+        <span class="action-due upcoming">Due Mar 15</span>
+      </div>
+      <div class="action-item">
+        <div class="action-checkbox" onclick="toggleCheck(this)"></div>
+        <div class="action-content">
+          <div class="action-title">Audit and update onboarding documentation</div>
+          <div class="action-meta">From Sprint 42 · Assigned to Sam Lee</div>
+        </div>
+        <span class="action-due overdue">Overdue Mar 8</span>
+      </div>
+      <div class="action-item" style="opacity:.5;">
+        <div class="action-checkbox checked" onclick="toggleCheck(this)">✓</div>
+        <div class="action-content">
+          <div class="action-title" style="text-decoration:line-through;">Move standup to async format</div>
+          <div class="action-meta">From Sprint 41 · Jamie Chen · Completed Mar 1</div>
+        </div>
+        <span class="action-due done">Done</span>
+      </div>
+    </div>
+
+    <!-- ═══════════ HISTORY VIEW ═══════════ -->
+    <div id="view-history" style="display:none;">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Retrospective History</div>
+          <div class="page-subtitle">All retrospectives for Horizon Engineering</div>
+        </div>
+        <div class="header-actions">
+          <button class="btn">Export CSV</button>
+          <button class="btn primary">Start New Retro</button>
+        </div>
+      </div>
+      <div class="history-grid">
+        <div class="history-card" onclick="showToast('Loading Sprint 42…')">
+          <div class="history-card-sprint">Sprint 42 · Current</div>
+          <div class="history-card-name">Stability & Process Sprint</div>
+          <div class="history-card-date">Feb 24 – Mar 8, 2026</div>
+          <div class="history-card-stats">
+            <div class="history-stat"><div class="history-stat-val">12</div><div class="history-stat-label">Cards</div></div>
+            <div class="history-stat"><div class="history-stat-val">6</div><div class="history-stat-label">People</div></div>
+            <div class="history-stat"><div class="history-stat-val">3</div><div class="history-stat-label">Actions</div></div>
+          </div>
+          <div class="sentiment-bar"><div class="sentiment-fill" style="width:68%;"></div></div>
+        </div>
+        <div class="history-card" onclick="showToast('Loading Sprint 41…')">
+          <div class="history-card-sprint">Sprint 41</div>
+          <div class="history-card-name">Auth Feature Sprint</div>
+          <div class="history-card-date">Feb 10 – Feb 23, 2026</div>
+          <div class="history-card-stats">
+            <div class="history-stat"><div class="history-stat-val">9</div><div class="history-stat-label">Cards</div></div>
+            <div class="history-stat"><div class="history-stat-val">5</div><div class="history-stat-label">People</div></div>
+            <div class="history-stat"><div class="history-stat-val">2</div><div class="history-stat-label">Actions</div></div>
+          </div>
+          <div class="sentiment-bar"><div class="sentiment-fill" style="width:75%;"></div></div>
+        </div>
+        <div class="history-card" onclick="showToast('Loading Sprint 40…')">
+          <div class="history-card-sprint">Sprint 40</div>
+          <div class="history-card-name">Platform Migration Sprint</div>
+          <div class="history-card-date">Jan 27 – Feb 9, 2026</div>
+          <div class="history-card-stats">
+            <div class="history-stat"><div class="history-stat-val">15</div><div class="history-stat-label">Cards</div></div>
+            <div class="history-stat"><div class="history-stat-val">7</div><div class="history-stat-label">People</div></div>
+            <div class="history-stat"><div class="history-stat-val">5</div><div class="history-stat-label">Actions</div></div>
+          </div>
+          <div class="sentiment-bar"><div class="sentiment-fill" style="width:45%;"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ TRENDS VIEW ═══════════ -->
+    <div id="view-trends" style="display:none; padding: 24px 32px;">
+      <div class="page-title" style="margin-bottom:20px;">Trends & Insights</div>
+      <div class="stats-row" style="padding: 0; margin-bottom: 24px;">
+        <div class="stat-card">
+          <div class="stat-label">Avg Action Completion</div>
+          <div class="stat-value">71%</div>
+          <div class="stat-delta up">↑ 12% vs last quarter</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Avg Participation</div>
+          <div class="stat-value">5.8</div>
+          <div class="stat-delta up">↑ 0.8 per retro</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Recurring Issues</div>
+          <div class="stat-value">2</div>
+          <div class="stat-delta down">Estimates, Interrupts</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Team Sentiment</div>
+          <div class="stat-value">↗ 6.4</div>
+          <div class="stat-delta up">Up from 5.9</div>
+        </div>
+      </div>
+      <div style="background:var(--white);border:1px solid var(--gray-300);border-radius:var(--radius-lg);padding:24px;">
+        <div style="font-weight:700;margin-bottom:16px;">Top Recurring Themes (Last 5 Sprints)</div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+              <span>Estimation accuracy</span><span style="font-weight:700;color:var(--red-500);">5 sprints</span>
+            </div>
+            <div style="height:8px;background:var(--gray-200);border-radius:4px;overflow:hidden;">
+              <div style="width:100%;height:100%;background:var(--red-500);border-radius:4px;"></div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+              <span>Mid-sprint interruptions</span><span style="font-weight:700;color:var(--amber-500);">4 sprints</span>
+            </div>
+            <div style="height:8px;background:var(--gray-200);border-radius:4px;overflow:hidden;">
+              <div style="width:80%;height:100%;background:var(--amber-500);border-radius:4px;"></div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+              <span>Test coverage</span><span style="font-weight:700;color:var(--amber-500);">3 sprints</span>
+            </div>
+            <div style="height:8px;background:var(--gray-200);border-radius:4px;overflow:hidden;">
+              <div style="width:60%;height:100%;background:var(--amber-500);border-radius:4px;"></div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+              <span>Deployment pipeline</span><span style="font-weight:700;color:var(--green-600);">1 sprint</span>
+            </div>
+            <div style="height:8px;background:var(--gray-200);border-radius:4px;overflow:hidden;">
+              <div style="width:20%;height:100%;background:var(--green-600);border-radius:4px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- NEW RETRO MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-title">New Retrospective</div>
+    <div class="form-group">
+      <label class="form-label">Sprint / Iteration Name</label>
+      <input class="form-input" placeholder="e.g. Sprint 43" value="Sprint 43">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Date Range</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <input class="form-input" type="date" value="2026-03-09">
+        <input class="form-input" type="date" value="2026-03-22">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Retro Format</label>
+      <select class="form-select">
+        <option>Start / Stop / Continue</option>
+        <option selected>Went Well / To Improve / Action Items</option>
+        <option>Mad / Sad / Glad</option>
+        <option>4Ls (Liked / Learned / Lacked / Longed For)</option>
+        <option>Custom Template…</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Invite Team Members</label>
+      <input class="form-input" placeholder="Search team members…">
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn primary" onclick="createRetro()">Create Retrospective</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  let phaseIndex = 0;
+  const phases = [
+    { label: 'Collecting', class: 'collecting' },
+    { label: 'Voting', class: 'voting' },
+    { label: 'Discussing', class: 'discussing' },
+  ];
+
+  function showTab(tab) {
+    ['retro','actions','history','trends'].forEach(v => {
+      document.getElementById('view-' + v).style.display = 'none';
+    });
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    const viewMap = { retro: 'view-retro', actions: 'view-actions', history: 'view-history', trends: 'view-trends' };
+    if (document.getElementById(viewMap[tab])) {
+      document.getElementById(viewMap[tab]).style.display = tab === 'retro' ? '' : 'block';
+    }
+    event?.target?.closest('.nav-item')?.classList.add('active');
+  }
+
+  function nextPhase() {
+    phaseIndex = (phaseIndex + 1) % phases.length;
+    const phase = phases[phaseIndex];
+    const badge = document.getElementById('phase-badge');
+    badge.textContent = phase.label;
+    badge.className = 'phase-badge ' + phase.class;
+    showToast(`Phase changed to: ${phase.label}`);
+  }
+
+  function selectCard(el) {
+    document.querySelectorAll('.retro-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  function openModal() {
+    document.getElementById('modal-overlay').classList.add('open');
+  }
+  function closeModal(e) {
+    if (!e || e.target === document.getElementById('modal-overlay')) {
+      document.getElementById('modal-overlay').classList.remove('open');
+    }
+  }
+  function createRetro() {
+    closeModal();
+    showToast('Sprint 43 retrospective created! Invitations sent.');
+  }
+
+  function toggleCheck(el) {
+    el.classList.toggle('checked');
+    el.textContent = el.classList.contains('checked') ? '✓' : '';
+    showToast(el.classList.contains('checked') ? 'Action item marked complete!' : 'Action item reopened.');
+  }
+
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // keyboard shortcut: N for new retro
+  document.addEventListener('keydown', e => {
+    if (e.key === 'n' && !e.target.matches('input,textarea,select')) openModal();
+    if (e.key === 'Escape') closeModal();
+  });
+</script>
+</body>
+</html>
